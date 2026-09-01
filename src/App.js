@@ -5,12 +5,14 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Portfolio from "./pages/Portfolio";
 import Post from "./components/Post";
 import Home from "./pages/Home";
+import AnalyticsTracker from "./components/AnalyticsTracker";
 import "./assets/css/styles.css";
 
 function App() {
   return (
     <>
       <Router>
+        <AnalyticsTracker />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/portfolio" element={<Portfolio />} />

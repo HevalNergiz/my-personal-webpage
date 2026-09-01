@@ -31,7 +31,17 @@
       work correctly both with client-side routing and a non-root public URL.
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
-    <title>React App</title>
+    <!-- Google tag (gtag.js) -->
+    <!-- Page views are sent from React on each route change (src/lib/analytics.js),
+         so gtag's own page_view is turned off here to avoid missing/duplicate hits. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DRCXHT1929"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-DRCXHT1929', { send_page_view: false });
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
