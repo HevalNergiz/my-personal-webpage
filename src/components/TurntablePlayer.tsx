@@ -19,6 +19,31 @@ function formatTime(sec: number) {
  * Left: perfectly centered recessed grooved vinyl + articulating S-curved metallic tonearm.
  * Right: live readout, track title/artist, hairline progress, and play/playlist controls.
  */
+/** Tonearm angles in degrees: parked beside the record, first groove, last groove */
+const ARM = { rest: 0, start: 11, end: 26 };
+/** How long the arm stays parked while the record is changed */
+const CUE_MS = 420;
+
+/**
+ * The arm's angle, worked out from what is playing right now and nothing else. There is
+ * no animation state to fall out of step: pausing parks the arm, resuming puts it back
+ * where the song was, and a new song parks it before it drops onto the first groove.
+ * Skipping quickly keeps it parked until the choice settles.
+ */
+function useArmAngle(trackIndex: number, isPlaying: boolean, progress: number, still: boolean) {
+  const [cuedTrack, setCuedTrack] = useState(trackIndex);
+
+  useEffect(() => {
+    if (cuedTrack === trackIndex) return;
+    const id = window.setTimeout(() => setCuedTrack(trackIndex), CUE_MS);
+    return () => window.clearTimeout(id);
+  }, [cuedTrack, trackIndex]);
+
+  const changing = cuedTrack !== trackIndex && !still;
+  if (!isPlaying || changing) return ARM.rest;
+  return ARM.start + (ARM.end - ARM.start) * progress;
+}
+
 /** Marks the song that is playing */
 function EqBars() {
   return (
@@ -39,10 +64,11 @@ export function TurntablePlayer({ className = "" }: { className?: string }) {
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const uid = useId().replace(/:/g, "");
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = !!useReducedMotion();
 
   const track = ROCK_TRACKS[trackIndex] ?? ROCK_TRACKS[0];
   const progress = Math.min(1, Math.max(0, elapsedSec / previewSec));
+  const armAngle = useArmAngle(trackIndex, isPlaying, progress, reduceMotion);
 
   useEffect(() => {
     if (!playlistOpen) return;
@@ -140,10 +166,10 @@ export function TurntablePlayer({ className = "" }: { className?: string }) {
             <g
               data-tonearm
               style={{
-                transform: `rotate(${isPlaying ? 22 : 0}deg)`,
+                transform: `rotate(${armAngle.toFixed(2)}deg)`,
                 transformBox: "view-box",
                 transformOrigin: "95px 18px",
-                transition: reduceMotion ? "none" : "transform 700ms cubic-bezier(0.3, 0, 0.15, 1)",
+                transition: reduceMotion ? "none" : "transform 650ms cubic-bezier(0.3, 0.5, 0.25, 1)",
               }}
             >
               <rect x="92" y="6" width="6" height="7" rx="1.5" fill={`url(#${uid}-metal)`} />
