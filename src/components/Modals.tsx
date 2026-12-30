@@ -122,7 +122,7 @@ export function Modals() {
   );
 }
 
-/* 1. Serene Typographic Essay Reader */
+/* Essay reader: styles in globals.css under .essay-reader */
 function EssayDialog({
   open,
   onClose,
@@ -141,6 +141,8 @@ function EssayDialog({
   useEffect(() => {
     if (open && articleRef.current) {
       articleRef.current.scrollTop = 0;
+      // so the arrow keys scroll, and no ring is drawn around the close button
+      articleRef.current.focus();
     }
     setCopiedCode(false);
   }, [open, essay?.id]);
@@ -163,13 +165,12 @@ function EssayDialog({
       aria-labelledby={essay ? "essay-dialog-title" : undefined}
       aria-label={essay ? undefined : "Essay reader"}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="native-modal"
-      style={{ maxWidth: "min(680px, calc(100vw - 24px))" }}
+      className="native-modal essay-reader"
     >
       {essay && (
         <>
-          <header className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4 sm:px-8">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-note text-[11.5px] text-[#b8b0a3]">
+          <header className="flex items-center justify-between gap-4 px-5 pt-4 pb-3 sm:px-12 sm:pt-6">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono-note text-[12px] text-[#a3a4a8]">
               <span className="text-[#e6cfa0]">{essay.category}</span>
               <span aria-hidden="true" className="opacity-45">·</span>
               <time dateTime={essay.dateIso} className="tabular">{essay.date}</time>
@@ -181,46 +182,50 @@ function EssayDialog({
               type="button"
               onClick={onClose}
               aria-label="Close essay"
-              className="pressable inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[#f1ede5] hover:bg-white/[0.15]"
+              className="pressable -mr-2 inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[#a3a4a8] hover:text-white"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" strokeWidth={1.75} />
             </button>
           </header>
 
-          <article ref={articleRef} className="overflow-y-auto px-6 py-7 sm:px-9 sm:py-8">
-            <div className="mx-auto max-w-[62ch]">
+          <article
+            ref={articleRef}
+            tabIndex={-1}
+            style={{ outline: "none" }}
+            lang={essay.lang.toLowerCase()}
+            className="overflow-y-auto px-5 pt-5 pb-12 sm:px-12 sm:pt-6 sm:pb-16"
+          >
+            <div>
               <h1
                 id="essay-dialog-title"
-                className="font-editorial text-[28px] leading-[1.18] tracking-[-0.02em] text-[#f4f0e8] sm:text-[34px]"
+                className="font-editorial text-[32px] leading-[1.12] tracking-[-0.02em] text-balance text-[#f3f1ec] sm:text-[42px]"
               >
                 {essay.title}
               </h1>
 
               {essay.subtitle && (
-                <p className="mt-3 text-[15px] leading-[1.6] text-[#ada69a]">{essay.subtitle}</p>
+                <p className="mt-4 text-[16px] leading-[1.55] text-pretty text-[#a3a4a8]">{essay.subtitle}</p>
               )}
 
-              <div className="my-6 h-px bg-white/10" aria-hidden="true" />
-
-              <div className="space-y-4">
+              <div className="mt-9 space-y-5">
                 {essay.paragraphs.map((paragraph, index) => (
-                  <p key={index} className="text-[15.5px] leading-[1.82] text-[#dfd9ce]">
+                  <p key={index} className="font-editorial text-[18px] leading-[1.68] text-pretty text-[#d9d8d4]">
                     {paragraph}
                   </p>
                 ))}
               </div>
 
               {essay.codeBlock && (
-                <div className="mt-6 overflow-hidden rounded-xl border border-white/10 bg-[#0b0a09]">
+                <div className="mt-8 overflow-hidden rounded-[4px] border border-white/10 bg-black/40">
                   <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2">
-                    <span className="font-mono-note text-[11px] tracking-[0.04em] text-[#a59d90]">
+                    <span className="font-mono-note text-[11px] tracking-[0.04em] text-[#a3a4a8]">
                       {essay.codeBlock.lang}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyCode}
                       aria-label="Copy code"
-                      className="pressable inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono-note text-[11px] text-[#b8b0a3] hover:bg-white/[0.08] hover:text-[#f1ede5]"
+                      className="pressable inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 font-mono-note text-[11px] text-[#a3a4a8] hover:bg-white/[0.08] hover:text-[#f1ede5]"
                     >
                       {copiedCode ? (
                         <>
@@ -242,7 +247,7 @@ function EssayDialog({
               )}
 
               {essay.footnote && (
-                <footer className="mt-7 border-t border-white/10 pt-4 text-[13px] leading-[1.65] text-[#a59d90]">
+                <footer className="mt-10 text-[14px] leading-[1.65] text-[#a3a4a8]">
                   {essay.footnote}
                 </footer>
               )}

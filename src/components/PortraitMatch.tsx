@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import { ArrowUp, Check, User, X } from "lucide-react";
 import { PROFILE } from "@/data/profile";
+import { track, visitId } from "@/lib/visit";
 import { useApp } from "./AppShell";
 import { NarcissusBust } from "./NarcissusAboutVisual";
 
@@ -220,6 +221,7 @@ function Stage({
     busyRef.current = true;
     hintRef.current?.stop();
     playSound("flip");
+    track("swipe", "right");
     await animate(x, window.innerWidth / 2 + size.width, {
       duration: still ? 0 : 0.42,
       ease: [0.45, 0, 0.7, 0.6],
@@ -233,6 +235,7 @@ function Stage({
     if (busyRef.current) return;
     busyRef.current = true;
     hintRef.current?.stop();
+    track("swipe", "left");
     animate(y, 0, { type: "spring", duration: 0.4, bounce: 0.2 });
     await animate(x, [x.get(), 16, -12, 8, 0], { duration: still ? 0 : 0.5, ease: "easeInOut" });
     busyRef.current = false;
@@ -376,8 +379,19 @@ function Refusal({ still }: { still: boolean }) {
   );
 }
 
-type Step = "message" | "name" | "sending" | "sent";
+type Step = "message" | "sending" | "sign" | "signing" | "done";
 
+const post = async (method: "POST" | "PATCH", body: object) => {
+  const res = await fetch("/api/messages", {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+};
+
+/** The message is saved as soon as it is sent; the name is asked for afterwards and can be skipped. */
 function Match({ still, onDone }: { still: boolean; onDone: () => void }) {
   const { playSound } = useApp();
   const [step, setStep] = useState<Step>("message");
@@ -385,39 +399,40 @@ function Match({ still, onDone }: { still: boolean; onDone: () => void }) {
   const [name, setName] = useState("");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const signKey = useRef("");
 
-  useEffect(() => {
-    if (step === "name") inputRef.current?.focus();
-  }, [step]);
-
-  const submit = async (e: React.FormEvent) => {
+  const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (step === "message") {
-      if (!message.trim()) return;
-      playSound("click");
-      setStep("name");
-      return;
-    }
-    if (step !== "name" || !name.trim()) return;
+    if (step !== "message" || !message.trim()) return;
     setError("");
     setStep("sending");
     try {
-      const res = await fetch("/api/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message, name, website }),
-      });
-      if (!res.ok) throw new Error();
+      const saved = await post("POST", { message, website, visit: visitId() });
+      signKey.current = saved.key;
       playSound("radio");
-      setStep("sent");
+      track("message");
+      setStep("sign");
     } catch {
       setError("That did not go through. Please try again.");
-      setStep("name");
+      setStep("message");
     }
   };
 
-  const asking = step === "message";
+  const sign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step !== "sign" || !name.trim()) return;
+    setError("");
+    setStep("signing");
+    try {
+      await post("PATCH", { key: signKey.current, name });
+      playSound("click");
+      setStep("done");
+    } catch {
+      setError("Your message arrived, but the name did not. Please try again.");
+      setStep("sign");
+    }
+  };
+
   const pop = (delay: number) =>
     still ? { duration: 0 } : ({ type: "spring", duration: 0.7, bounce: 0.45, delay } as const);
 
@@ -440,94 +455,72 @@ function Match({ still, onDone }: { still: boolean; onDone: () => void }) {
       </button>
 
       <div className="relative mx-auto flex min-h-full w-full max-w-[400px] flex-col items-center justify-center px-6 py-16 text-center">
-        <motion.h2
-          initial={{ scale: 2.4, opacity: 0, rotate: -14 }}
-          animate={{ scale: 1, opacity: 1, rotate: -5 }}
-          transition={pop(0.1)}
-          className="font-hand text-[clamp(52px,15.5vw,84px)] whitespace-nowrap leading-[0.9] font-semibold drop-shadow-[0_4px_14px_rgba(120,0,40,0.35)]"
-        >
-          It&apos;s a Match!
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: still ? 0 : 0.55, duration: 0.3 }}
-          className="mt-5 text-[16px]"
-        >
-          You like Heval. So does Heval.
-        </motion.p>
-
-        <div className="mt-8 flex items-center justify-center">
-          <motion.div
-            initial={{ x: -260, rotate: -40 }}
-            animate={{ x: 10, rotate: -6 }}
-            transition={pop(0.3)}
-            className="flex h-[126px] w-[126px] items-center justify-center rounded-full border-4 border-white bg-[#ffd9e2] shadow-[0_18px_34px_-12px_rgba(110,0,40,0.6)]"
-          >
-            <User aria-label="You" className="h-16 w-16 text-[#fd267a]" strokeWidth={1.6} />
-          </motion.div>
-          <motion.img
-            src={PROFILE.portrait}
-            alt="Heval"
-            initial={{ x: 260, rotate: 40 }}
-            animate={{ x: -10, rotate: 6 }}
-            transition={pop(0.3)}
-            className="h-[126px] w-[126px] rounded-full border-4 border-white object-cover shadow-[0_18px_34px_-12px_rgba(110,0,40,0.6)]"
-            style={{ objectPosition: PHOTO_POSITION }}
-          />
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: still ? 0 : 0.95, duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-          className="mt-9 w-full"
-        >
-          {!asking && (
-            <motion.p
-              initial={{ opacity: 0, y: 34, scale: 0.92 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={pop(0)}
-              className="mb-4 ml-auto w-fit max-w-[85%] rounded-[20px] rounded-br-[6px] bg-white px-4 py-2.5 text-left text-[16px] leading-[1.4] break-words whitespace-pre-wrap text-[#2a1218]"
+        {step === "message" || step === "sending" ? (
+          <>
+            <motion.h2
+              initial={{ scale: 2.4, opacity: 0, rotate: -14 }}
+              animate={{ scale: 1, opacity: 1, rotate: -5 }}
+              transition={pop(0.1)}
+              className="font-hand text-[clamp(52px,15.5vw,84px)] whitespace-nowrap leading-[0.9] font-semibold drop-shadow-[0_4px_14px_rgba(120,0,40,0.35)]"
             >
-              {message}
+              It&apos;s a Match!
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: still ? 0 : 0.55, duration: 0.3 }}
+              className="mt-5 text-[16px]"
+            >
+              You and Heval have liked each other.
             </motion.p>
-          )}
 
-          {step === "sent" ? (
-            <div role="status">
-              <p className="text-[18px] font-semibold">Sent. Thank you, {name.trim()}.</p>
-              <button
-                type="button"
-                onClick={onDone}
-                className="pressable mt-5 cursor-pointer rounded-full bg-white px-7 py-3 text-[15px] font-semibold text-[#e01565]"
+            <div className="mt-8 flex items-center justify-center">
+              <motion.div
+                initial={{ x: -260, rotate: -40 }}
+                animate={{ x: 10, rotate: -6 }}
+                transition={pop(0.3)}
+                className="flex h-[126px] w-[126px] items-center justify-center rounded-full border-4 border-white bg-[#ffd9e2] shadow-[0_18px_34px_-12px_rgba(110,0,40,0.6)]"
               >
-                Back to the site
-              </button>
+                <User aria-label="You" className="h-16 w-16 text-[#fd267a]" strokeWidth={1.6} />
+              </motion.div>
+              <motion.img
+                src={PROFILE.portrait}
+                alt="Heval"
+                initial={{ x: 260, rotate: 40 }}
+                animate={{ x: -10, rotate: 6 }}
+                transition={pop(0.3)}
+                className="h-[126px] w-[126px] rounded-full border-4 border-white object-cover shadow-[0_18px_34px_-12px_rgba(110,0,40,0.6)]"
+                style={{ objectPosition: PHOTO_POSITION }}
+              />
             </div>
-          ) : (
-            <form onSubmit={submit}>
-              <label htmlFor="match-field" className="mb-2.5 block text-[15px] font-medium">
-                {asking ? "Send a message" : "What's your name?"}
+
+            <motion.form
+              onSubmit={send}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: still ? 0 : 0.95, duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
+              className="mt-9 w-full"
+            >
+              <label htmlFor="match-message" className="mb-2.5 block text-[15px] font-medium">
+                Send a message
               </label>
               <div className="flex items-center gap-2 rounded-full bg-white p-1.5 pl-5 ring-white/45 transition-shadow focus-within:ring-4">
                 <input
-                  key={asking ? "message" : "name"}
-                  ref={inputRef}
-                  id="match-field"
-                  value={asking ? message : name}
-                  onChange={(e) => (asking ? setMessage : setName)(e.target.value)}
-                  maxLength={asking ? 1000 : 80}
-                  autoComplete={asking ? "off" : "name"}
-                  placeholder={asking ? "Say something nice" : "Your name"}
+                  id="match-message"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  maxLength={1000}
+                  autoComplete="off"
+                  enterKeyHint="send"
+                  placeholder="Say something nice"
                   disabled={step === "sending"}
                   className="min-w-0 flex-1 bg-transparent text-[16px] text-[#2a1218] placeholder:text-[#8d6b75]"
                   style={{ outline: "none" }}
                 />
                 <button
                   type="submit"
-                  disabled={step === "sending" || !(asking ? message : name).trim()}
-                  aria-label={asking ? "Next" : "Send"}
+                  disabled={step === "sending" || !message.trim()}
+                  aria-label="Send"
                   className="pressable inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white disabled:cursor-default disabled:opacity-40"
                   style={{ background: PINK }}
                 >
@@ -548,11 +541,122 @@ function Match({ still, onDone }: { still: boolean; onDone: () => void }) {
               <p role="alert" className="mt-3 min-h-5 text-[14px]">
                 {error}
               </p>
-            </form>
-          )}
-        </motion.div>
+            </motion.form>
+          </>
+        ) : (
+          <Letter
+            still={still}
+            step={step}
+            message={message.trim()}
+            name={name}
+            error={error}
+            onName={setName}
+            onSign={sign}
+            onDone={onDone}
+          />
+        )}
       </div>
     </motion.div>
+  );
+}
+
+/** The sent message, now on paper, with an empty line to sign. Nothing here looks like a chat. */
+function Letter({
+  still,
+  step,
+  message,
+  name,
+  error,
+  onName,
+  onSign,
+  onDone,
+}: {
+  still: boolean;
+  step: Step;
+  message: string;
+  name: string;
+  error: string;
+  onName: (name: string) => void;
+  onSign: (e: React.FormEvent) => void;
+  onDone: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const done = step === "done";
+
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  return (
+    <motion.form
+      onSubmit={onSign}
+      initial={{ opacity: 0, y: still ? 0 : 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: still ? 0 : 0.5, ease: [0.23, 1, 0.32, 1] }}
+      className="w-full"
+    >
+      <p role="status" className="flex items-center justify-center gap-2 text-[22px] font-semibold">
+        <Check aria-hidden="true" className="h-6 w-6" strokeWidth={2.6} />
+        {done ? "Signed. Thank you!" : "Your message is sent"}
+      </p>
+
+      <div className="mt-7 rounded-[4px] bg-[#fffdf7] px-6 pt-6 pb-5 text-left text-[#2a1218] shadow-[0_30px_50px_-20px_rgba(110,0,40,0.65)]">
+        <p className="max-h-[30dvh] overflow-y-auto font-editorial text-[18px] leading-[1.5] break-words whitespace-pre-wrap">
+          {message}
+        </p>
+        <div className="mt-9 ml-auto w-[76%]">
+          <input
+            ref={inputRef}
+            id="match-name"
+            value={name}
+            onChange={(e) => onName(e.target.value)}
+            readOnly={step !== "sign"}
+            maxLength={80}
+            autoComplete="name"
+            autoCapitalize="words"
+            enterKeyHint="done"
+            className="block w-full border-b-[1.5px] border-[#2a1218]/45 bg-transparent pb-0.5 font-hand text-[32px] leading-[1.15] text-[#1f3f9a] caret-[#fd267a] transition-colors focus:border-[#fd267a] read-only:border-[#2a1218]/25"
+            style={{ outline: "none" }}
+          />
+          <label htmlFor="match-name" className="mt-1.5 block text-[13px] text-[#7a5a64]">
+            First and last name
+          </label>
+        </div>
+      </div>
+
+      {done ? (
+        <button
+          type="button"
+          onClick={onDone}
+          className="pressable mt-7 h-12 cursor-pointer rounded-full bg-white px-7 text-[15px] font-semibold text-[#d3125c]"
+        >
+          Back to the site
+        </button>
+      ) : (
+        <>
+          <p className="mt-6 text-[15px]">Want to sign it? You don&apos;t have to.</p>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={onDone}
+              className="pressable h-12 cursor-pointer rounded-full border border-white/60 px-6 text-[15px] font-medium"
+            >
+              Skip
+            </button>
+            <button
+              type="submit"
+              disabled={step === "signing" || !name.trim()}
+              className="pressable h-12 cursor-pointer rounded-full bg-white px-7 text-[15px] font-semibold text-[#d3125c] disabled:cursor-default disabled:opacity-50"
+            >
+              Sign it
+            </button>
+          </div>
+        </>
+      )}
+      <p role="alert" className="mt-3 min-h-5 text-[14px]">
+        {error}
+      </p>
+    </motion.form>
   );
 }
 

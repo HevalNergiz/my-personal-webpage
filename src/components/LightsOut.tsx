@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { track } from "@/lib/visit";
 import { useApp } from "./AppShell";
 import { useNativeDialog } from "./Modals";
 
@@ -363,6 +364,7 @@ export function LightsOut({ open, onClose }: { open: boolean; onClose: () => voi
         setBest(ms);
         save(BEST_KEY, String(ms));
       }
+      track("lights", `${ms} ms`);
       setPhase("result");
     },
     [light, playSound, setPhase]

@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { MotionConfig } from "motion/react";
 import { ROCK_TRACKS, WATCH_CALIBRES } from "@/data/profile";
 import type { EssayItem } from "@/data/essays";
+import { startVisit, track } from "@/lib/visit";
 
 export type ActiveModal = null | "f1" | "essay" | "desk";
 
@@ -42,6 +43,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const loadedTrackRef = useRef<number | null>(null);
   const keyBufferRef = useRef("");
   const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(startVisit, []);
 
   const getCtx = useCallback(() => {
     const AudioCtx =
@@ -118,7 +121,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       let audio = audioRef.current;
       if (!audio) {
         const el = new Audio();
-        el.addEventListener("play", () => setIsPlaying(true));
+        el.addEventListener("play", () => {
+          setIsPlaying(true);
+          track("play", ROCK_TRACKS[loadedTrackRef.current ?? 0].title);
+        });
         el.addEventListener("pause", () => setIsPlaying(false));
         el.addEventListener("timeupdate", () => setElapsedSec(el.currentTime));
         el.addEventListener("loadedmetadata", () => {

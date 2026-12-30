@@ -438,6 +438,32 @@ dialog.desk-window::backdrop {
   }
 }
 
+/* Essay reader: a near-black sheet with small corners; fills a phone */
+dialog.essay-reader {
+  max-width: min(700px, calc(100vw - 48px));
+  max-height: min(90dvh, 900px);
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 6px;
+  background: #0b0d12;
+  box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8);
+}
+dialog.essay-reader::backdrop {
+  background: rgba(3, 5, 10, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+@media (max-width: 640px) {
+  dialog.essay-reader {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding-top: env(safe-area-inset-top, 0px);
+    border: 0;
+    border-radius: 0;
+  }
+}
+
 /* Lights Out: fills a phone, a quiet window on anything larger */
 dialog.lights-out {
   width: 100vw;
