@@ -136,15 +136,15 @@ export const ROCK_TRACKS: TrackItem[] = [
     appleMusicUrl: "https://music.apple.com/us/album/viva-la-vida/1122773394?i=1122773680",
   },
   {
-    id: "fly-to-stay-alive",
+    id: "we-could-be-the-same",
     artist: "maNga",
-    title: "Fly to Stay Alive",
-    album: "Anadolu Kartalları",
-    durationSec: 243,
-    cover: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/3d/5a/0b/3d5a0bdc-6767-5ecb-4798-d41e6197b753/cover.jpg/300x300bb.jpg",
+    title: "We Could Be the Same",
+    album: "We Could Be the Same - EP",
+    durationSec: 183,
+    cover: "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/4b/ca/d2/4bcad2e5-59f6-42c9-65f7-9544e2ce7dee/cover.jpg/300x300bb.jpg",
     previewUrl:
-      "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/60/39/17/603917b8-3c27-33c3-387d-673b2080d77e/mzaf_8919254756509425433.plus.aac.p.m4a",
-    appleMusicUrl: "https://music.apple.com/tr/album/fly-to-stay-alive/590537676?i=590537824",
+      "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/6d/c2/63/6dc263be-9409-e8c3-a592-757d5771c4a8/mzaf_16551828707910069492.plus.aac.p.m4a",
+    appleMusicUrl: "https://music.apple.com/tr/album/we-could-be-the-same-istanbul/1517067170?i=1517067180",
   },
   {
     id: "i-wanna-be-yours",
