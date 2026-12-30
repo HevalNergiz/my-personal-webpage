@@ -1,228 +1,74 @@
-"use client";
+import React from "react";
 
-import React, { useId } from "react";
-
-interface HeilbronnMapChipProps {
-  size?: "sm" | "md";
-  className?: string;
-}
-
-/**
- * Horizontal rectangular Apple Maps-style chip showing Germany with a live
- * Apple Maps blue location beacon pinpointing Heilbronn (49.1427° N, 9.2109° E).
+/*
+ * Real outlines from Natural Earth (public domain), Mercator, fitted to a 100 × 126 tile.
+ * The pin is Heilbronn's own position in the same projection (49.1427° N, 9.2109° E).
  */
-export function HeilbronnMapChip({ size = "md", className = "" }: HeilbronnMapChipProps) {
-  const uid = useId().replace(/:/g, "");
-  const isSm = size === "sm";
+const GERMANY =
+  "M79.8 98.3L79.7 99.3L79.7 100.3L79.0 101.2L77.2 100.7L76.7 101.6L76.5 102.6L75.3 104.2L73.8 104.6L72.8 105.1L71.5 105.8L70.7 106.6L70.5 107.6L71.3 108.5L72.0 109.5L72.5 110.4L72.0 111.4L72.3 112.3L73.3 112.9L73.0 113.9L72.9 115.0L71.6 115.0L70.7 114.3L70.6 113.2L69.5 112.7L68.7 113.2L67.7 113.0L66.4 112.5L65.4 112.3L65.6 113.3L63.2 113.6L62.3 114.0L61.0 113.9L60.1 114.5L59.0 114.9L58.4 115.7L57.4 116.2L55.9 116.4L54.8 116.4L54.2 115.4L53.5 114.6L51.5 114.2L50.4 114.6L50.1 115.8L49.5 116.7L48.8 117.6L47.7 118.0L48.0 116.9L46.9 116.8L46.8 115.8L46.0 115.2L45.2 114.6L44.4 113.9L43.5 114.6L42.2 114.6L39.7 113.0L38.5 112.8L37.3 112.7L36.3 113.0L35.5 112.1L34.6 111.6L33.7 111.1L32.7 111.5L32.0 112.3L32.5 113.2L33.5 112.9L32.6 113.6L31.6 113.9L30.7 113.4L29.6 113.8L27.7 114.2L26.6 114.2L25.5 114.4L24.9 113.6L24.3 112.8L24.4 111.8L24.5 110.7L24.8 109.7L25.2 108.4L24.7 107.2L25.0 106.2L25.7 105.3L26.0 104.2L26.2 103.1L26.5 102.0L26.8 100.7L27.2 99.7L28.0 99.0L28.7 98.2L29.8 96.4L29.3 95.4L27.9 94.7L26.5 94.5L25.5 94.6L24.5 94.1L23.8 93.4L23.0 92.9L22.2 93.7L21.1 93.6L19.9 93.5L19.0 92.4L18.1 93.1L17.1 92.8L16.7 91.8L15.9 90.9L15.5 89.8L14.4 88.8L14.0 87.9L14.4 86.8L15.2 85.7L15.3 84.5L14.2 84.1L13.4 83.5L12.5 82.4L11.9 81.5L11.8 80.3L11.9 79.3L12.4 78.4L13.2 77.6L14.2 77.2L13.9 76.1L13.7 75.1L12.7 74.9L12.4 73.8L12.2 72.8L11.7 71.9L10.8 71.3L10.9 70.2L11.3 69.2L10.9 68.2L9.7 68.2L9.6 67.1L10.6 66.8L11.5 66.0L12.2 65.2L11.4 64.4L12.2 63.2L12.7 62.2L12.7 61.2L12.2 60.1L11.6 59.3L11.1 58.3L10.7 57.4L10.2 56.3L11.1 55.8L12.3 55.8L13.2 55.4L14.2 56.0L15.5 55.3L17.2 55.0L17.8 54.2L17.1 53.2L17.5 52.0L18.5 51.4L19.4 50.6L19.8 49.4L20.1 48.3L19.5 47.0L18.1 47.1L17.0 46.7L17.4 45.5L17.2 44.5L18.5 44.3L19.5 44.4L20.2 42.1L21.1 40.0L21.4 38.5L21.3 37.5L21.4 36.3L21.6 35.3L21.9 34.3L22.9 34.6L20.4 34.1L19.9 32.4L20.2 31.3L20.5 30.4L21.2 29.6L22.4 28.9L23.7 28.7L25.4 28.7L28.1 28.3L28.7 29.1L29.3 30.1L30.0 31.1L29.0 31.6L29.8 32.3L30.6 33.0L31.3 32.0L30.5 31.3L30.8 30.1L31.8 30.4L33.0 30.8L32.8 31.9L32.8 33.1L32.9 32.0L33.5 31.0L33.1 30.0L32.8 28.9L33.2 27.6L33.6 26.3L34.5 25.8L35.4 26.6L36.5 26.7L37.6 26.4L39.0 26.2L40.0 26.5L40.9 28.0L41.6 28.8L42.3 30.2L43.5 30.8L44.6 31.1L43.4 30.5L42.5 30.0L42.0 28.8L41.2 28.0L40.8 26.7L39.9 26.1L38.1 25.8L36.9 25.5L35.9 23.6L36.9 23.8L37.5 22.7L36.6 22.0L35.7 21.6L35.9 20.4L36.8 19.9L35.6 19.8L34.6 20.1L33.8 19.1L34.2 18.1L36.1 18.0L37.2 17.3L37.2 16.2L36.5 15.4L35.7 14.0L34.9 13.2L34.4 12.1L34.2 11.0L35.6 10.5L37.2 10.9L39.1 11.3L40.1 12.0L41.2 11.9L42.2 11.3L43.4 11.8L44.4 12.3L45.4 12.2L46.0 13.2L46.5 14.1L46.4 15.5L45.9 16.6L44.7 16.9L47.3 16.7L47.8 17.6L47.4 18.6L48.2 17.9L49.3 17.6L51.4 18.7L52.2 19.4L53.3 19.3L54.1 18.6L55.1 18.4L56.2 18.4L55.7 19.6L55.8 20.8L54.5 22.1L53.7 22.8L52.8 23.4L53.4 24.3L54.3 24.8L55.4 24.1L56.5 23.9L57.1 24.9L58.1 25.0L59.0 25.6L59.2 24.6L59.9 23.7L60.5 22.9L61.1 21.9L62.1 21.9L64.2 21.5L64.6 22.5L65.0 21.5L65.4 20.5L66.3 20.1L67.1 19.0L67.7 18.1L68.2 17.0L71.0 17.4L69.9 17.7L69.0 18.0L67.8 18.3L67.3 19.2L67.4 20.4L67.9 19.5L68.8 18.8L69.8 18.3L70.8 18.5L71.8 18.2L72.7 17.6L73.4 18.5L73.6 19.5L74.6 20.5L75.5 21.3L76.3 21.9L76.9 22.8L77.9 22.1L78.9 21.6L79.7 22.6L79.2 23.6L80.0 24.4L80.6 25.2L79.8 26.0L80.4 26.9L81.3 27.6L82.2 28.0L83.3 28.0L83.8 29.1L84.1 30.2L84.1 31.2L84.6 32.5L84.9 34.1L85.2 35.1L84.8 36.2L84.6 37.9L83.7 39.0L82.7 39.6L82.9 40.8L83.6 42.0L84.8 42.8L85.5 43.8L86.8 44.9L86.8 46.1L86.2 47.4L86.4 48.7L87.1 49.7L87.6 50.6L87.5 51.8L87.9 52.7L87.6 54.5L86.7 55.8L87.0 56.8L87.4 57.8L88.0 58.8L87.6 60.0L88.5 60.6L89.5 61.1L89.8 62.1L90.1 63.4L90.4 64.3L90.1 65.4L89.9 66.6L89.5 67.8L89.0 68.9L88.4 70.0L87.3 70.0L87.0 69.0L86.5 68.0L85.7 67.4L84.7 67.4L83.6 67.8L84.6 68.6L83.8 69.3L81.7 70.4L80.8 70.8L80.0 71.5L78.9 71.7L77.5 71.8L77.0 72.7L76.0 72.9L75.1 73.7L74.2 74.5L73.2 74.8L72.6 75.6L71.1 75.5L70.0 76.0L68.7 76.1L67.9 76.8L67.0 77.7L66.5 78.6L65.6 78.0L64.7 77.2L64.6 78.4L65.4 79.2L65.6 80.3L67.3 81.7L67.9 82.5L68.1 83.7L67.6 84.7L67.6 85.8L68.2 86.6L68.7 87.5L69.3 88.5L69.6 89.5L70.5 90.5L71.5 90.8L72.5 91.1L73.1 91.9L73.9 93.1L75.0 93.7L75.9 94.6L76.4 95.7L77.5 95.7L78.2 96.6L79.2 97.3ZM83.3 25.1L82.2 26.1L80.9 26.5L79.9 26.2L80.8 25.7L80.6 24.7L81.7 24.8L81.5 23.7L80.5 24.0L79.5 23.8L79.8 22.7L79.3 21.7L80.2 22.4L81.3 23.1L83.1 25.0ZM57.2 17.0L57.7 18.0L56.6 17.8L55.7 17.3L55.6 16.2L56.8 16.4ZM78.8 18.3L79.0 19.4L78.1 19.1L77.0 19.0L76.2 19.9L75.2 20.2L74.3 19.7L73.7 18.8L75.0 18.4L74.0 17.8L74.9 17.1L74.2 16.4L75.2 16.0L76.2 16.1L77.1 16.8L77.0 15.8L76.1 15.4L75.0 15.7L75.2 14.6L76.1 13.8L76.0 14.8L77.9 15.3L78.6 16.0L77.8 16.9L78.0 18.0ZM32.9 12.7L33.8 13.3L32.8 13.8L32.4 12.8ZM31.7 9.8L32.4 10.7L34.3 10.6L33.0 10.8L31.8 11.1L31.2 12.4L31.1 10.7L31.8 8.5L31.6 9.5Z";
+const NEIGHBOURS =
+  "M-4.0 63.8L-4.0 51.5L-3.2 50.3L-2.3 48.7L-1.7 47.1L-1.1 43.4L-0.9 42.0L-0.4 40.6L1.3 40.4L2.7 39.7L4.5 38.1L5.8 36.2L6.8 35.1L8.2 34.2L9.6 33.6L11.6 33.0L13.3 33.0L15.2 32.6L17.3 32.2L18.8 33.9L20.1 34.6L21.3 35.4L21.2 36.9L21.4 38.5L21.1 40.0L20.3 41.3L20.1 43.7L18.5 44.3L17.1 44.6L16.9 46.2L18.1 47.1L20.0 47.9L19.8 49.4L19.2 50.9L18.2 51.9L17.0 52.6L17.9 53.7L17.2 55.0L15.5 55.3L14.2 56.0L12.9 55.5L11.2 55.7L10.5 57.0L11.1 58.3L12.2 60.1L12.6 61.5L12.5 63.0L11.5 64.3L12.2 65.5L10.7 66.6L9.7 67.8L10.9 68.7L10.9 70.2L10.9 71.6L12.3 72.7L12.4 74.2L13.7 74.9L13.8 76.3L13.2 77.6L12.2 78.6L11.8 80.1L11.9 81.6L12.8 83.1L14.2 84.1L15.1 85.2L14.5 86.5L14.0 87.9L15.2 89.3L15.7 90.6L16.6 91.8L17.3 93.1L18.7 92.4L19.9 93.5L21.8 93.6L23.1 92.8L24.2 93.9L25.4 94.6L27.2 94.7L29.3 95.4L29.4 97.5L28.2 98.4L27.5 99.6L26.8 101.2L26.3 102.6L26.2 104.1L25.1 106.1L24.8 107.7L24.8 109.2L24.5 110.6L24.4 112.1L24.8 113.5L26.1 114.3L27.6 113.9L29.3 114.1L30.5 113.4L32.2 113.9L33.6 113.8L32.4 113.1L32.6 111.6L34.1 111.6L35.3 112.5L36.8 113.0L38.5 112.8L42.2 114.6L43.7 114.4L45.2 114.6L46.8 115.8L48.0 116.7L49.4 116.8L50.1 115.5L49.8 114.2L51.3 114.2L52.7 114.6L54.2 115.4L55.7 116.5L57.3 116.3L58.6 114.9L60.1 114.5L61.7 113.9L63.2 113.6L65.3 113.7L65.5 112.3L66.9 112.6L68.2 113.3L69.5 112.7L70.8 113.4L71.6 115.0L72.9 114.4L73.3 113.1L71.8 112.2L72.5 110.5L71.8 109.3L70.5 107.6L71.2 106.2L72.4 105.4L73.8 104.6L75.3 104.2L76.4 103.0L76.7 101.5L78.1 101.0L79.6 100.5L79.6 98.9L79.2 97.3L78.1 96.4L76.7 95.9L75.9 94.6L74.4 93.7L73.1 91.9L72.2 90.8L70.8 90.7L69.6 89.5L69.0 88.2L68.3 86.9L67.5 85.7L67.8 84.1L68.4 82.8L67.3 81.7L66.0 80.9L65.4 79.4L64.5 78.2L65.9 78.0L66.4 79.3L66.8 77.9L67.8 76.9L69.3 76.0L70.8 75.6L72.2 76.0L72.8 74.7L74.2 74.5L75.4 73.3L76.9 73.0L77.9 71.7L79.4 71.5L80.7 70.8L83.1 69.8L84.5 69.4L83.9 68.0L85.2 67.4L86.5 68.0L86.8 69.5L88.1 70.3L89.0 68.9L89.9 66.8L90.2 65.0L90.3 63.6L89.8 62.1L88.9 60.9L87.7 60.1L87.9 58.4L87.1 57.2L86.7 55.8L87.6 54.5L87.9 53.0L87.6 51.4L87.6 49.9L86.4 48.7L86.7 47.0L87.1 45.2L85.7 44.1L84.8 42.8L83.6 42.0L82.9 40.8L83.1 39.3L84.5 38.3L84.9 36.9L85.3 35.3L84.7 33.3L84.3 31.9L84.1 30.4L83.8 28.7L85.5 29.0L86.5 30.1L86.3 28.6L86.9 27.3L85.3 26.1L84.0 26.8L83.0 25.6L84.7 25.4L86.0 24.7L88.3 23.7L90.3 23.1L92.8 22.1L94.4 21.7L96.1 21.2L97.8 20.4L99.3 20.3L100.7 20.1L101.5 18.8L103.0 16.8L104.0 15.8L104.0 130.0L-4.0 130.0ZM83.4 -4.0L83.1 -2.5L83.9 -1.2L84.6 0.3L84.0 1.6L83.2 2.8L81.7 2.9L80.4 2.3L78.3 2.5L76.2 3.6L73.6 3.1L72.2 2.8L72.0 1.0L72.8 -0.7L72.7 -2.3L72.0 -4.0L83.4 -4.0ZM30.1 -4.0L45.2 -4.0L46.5 -3.5L46.3 -2.0L44.6 -1.5L42.5 -2.0L43.7 -1.0L43.6 0.5L42.2 1.2L42.6 2.6L42.9 4.0L43.6 5.3L42.3 6.1L42.3 7.7L41.2 8.6L42.6 8.3L43.9 9.3L43.5 10.8L42.1 10.9L41.2 11.9L39.5 12.0L37.2 10.9L35.8 10.4L34.3 10.6L34.2 9.0L34.4 7.3L33.1 7.9L32.6 6.3L34.4 6.9L34.3 5.3L34.2 3.6L33.7 2.0L32.0 1.5L31.2 0.3L31.4 1.7L30.2 0.9L29.8 -1.1L30.1 -2.9ZM62.4 13.1L61.7 14.4L60.4 14.1L59.0 14.7L57.6 13.7L56.2 13.0L55.0 12.3L55.2 10.9L57.0 9.6L58.2 10.8L60.2 11.9L60.7 10.5L61.8 11.6L62.5 12.8ZM67.5 8.5L68.7 9.5L67.2 9.6L65.8 10.6L65.4 9.2L66.3 8.0ZM46.2 9.4L46.7 10.8L45.2 10.9L44.0 9.9L43.3 8.7L44.8 8.4ZM53.7 8.3L54.4 6.5L54.2 8.5L53.5 10.0L52.7 12.8L51.7 11.7L52.5 10.4L53.2 9.1ZM91.6 7.0L91.2 8.3L89.6 8.8L88.3 8.2L87.6 6.5L87.9 4.9L89.3 5.4L91.0 6.6ZM52.0 8.0L50.7 8.5L49.3 8.0L48.0 7.6L47.2 6.2L46.0 7.0L45.8 5.6L45.1 4.2L44.2 3.1L43.5 1.9L44.5 0.5L46.5 0.4L48.0 -0.3L49.7 -0.0L50.5 1.2L51.4 0.0L52.5 0.9L51.3 1.8L53.2 3.5L53.3 5.1L53.1 6.6L52.5 8.0ZM58.1 -4.0L61.4 -4.0L61.7 -2.6L61.9 -1.2L62.5 -2.5L63.2 -3.8L64.2 -2.4L63.1 -1.5L64.6 -2.0L64.3 -4.0L68.9 -4.0L69.0 -2.4L68.6 -1.1L66.7 -0.2L65.5 1.5L66.4 2.7L67.6 3.4L67.3 5.1L65.4 5.5L64.8 6.8L65.2 8.6L64.1 9.5L62.8 9.9L64.1 10.6L65.3 11.5L64.1 12.9L63.5 15.0L62.7 13.9L62.5 12.4L61.8 11.2L61.3 9.9L62.8 9.4L61.8 8.3L60.4 7.6L61.8 8.1L62.1 6.8L60.9 5.9L59.4 5.8L57.6 5.8L56.9 4.5L55.7 3.5L56.8 2.6L56.4 1.2L56.1 -0.2L54.4 -1.2L55.3 -2.3L56.7 -1.9L58.0 -2.7ZM5.8 32.7L7.2 32.3L5.8 33.0L3.9 33.8L5.6 32.8ZM-4.0 -4.0L104.0 -4.0L104.0 130.0L-4.0 130.0Z";
+const BORDERS =
+  "M-4.0 82.2L-2.7 82.4L-1.5 81.8L-0.8 80.9L0.2 79.5L0.8 80.4L0.2 81.9L0.8 82.9L0.7 84.4L1.9 84.4L3.2 85.6L4.5 86.0L5.4 86.8L6.1 87.9L7.1 88.2L8.3 88.0L9.5 88.4L10.5 89.2L11.7 88.9L12.8 88.4L13.9 89.0M24.9 113.9L24.1 114.8L23.4 115.6L22.2 115.9L21.1 115.5L19.9 115.1L19.0 116.0L19.8 116.8L19.3 118.0L18.4 119.0L17.7 119.8L16.8 120.7L16.1 121.7L14.8 122.2L14.8 123.4L14.7 124.5L13.8 125.3L12.0 126.7L11.5 128.2L11.8 129.3M12.9 130.0L13.8 129.2L15.1 128.6L16.3 128.5L17.6 128.8L17.5 130.0M88.6 69.7L90.1 69.7L90.2 68.3L91.3 67.9L92.5 68.1L92.6 69.3L93.4 70.3L95.9 71.1L97.0 71.3L97.7 72.2L99.0 72.4L100.2 72.7L101.4 72.4L102.8 73.5L102.3 74.6L101.3 75.1L101.2 76.4L102.2 77.0L103.3 78.0L103.9 79.0M104.0 97.9L102.5 98.7L100.6 98.5L99.4 98.4L98.5 97.7L97.6 97.0L96.3 97.0L95.0 96.4L93.8 95.8L92.8 95.4L91.7 96.0L90.8 95.2L89.9 95.9L89.8 97.5L88.6 98.1L87.8 99.2L87.6 100.6L86.5 100.2L85.4 100.0L84.6 100.9L83.3 100.7L82.1 100.6L81.7 99.6L80.7 98.7M9.0 87.9L9.7 86.7L9.6 85.6L8.9 84.7L8.4 83.7L8.7 82.5L9.2 81.4L9.7 80.3L10.4 79.4L11.6 79.4M-4.0 62.6L-3.4 61.7L-2.3 61.0L-1.4 61.8L-0.3 60.8L0.5 61.9L1.7 61.9L2.3 61.0L2.6 62.3L3.1 63.3L3.9 64.0L5.5 64.0L6.6 63.8L7.6 64.9L8.6 65.2L9.5 66.2L8.8 67.2L8.4 68.2L7.5 69.8L8.2 70.7L9.8 71.1M104.0 128.2L103.2 127.1L102.4 126.3L102.2 125.2L101.8 124.1L100.7 123.3L101.0 122.3L101.9 121.5L103.2 121.6L103.1 120.5L103.0 119.3L103.1 118.2L102.9 117.1L104.0 116.1M104.0 113.3L102.8 113.0L103.7 112.2M99.9 123.3L98.8 123.8L98.9 125.1L97.7 125.1L96.0 125.2L95.0 125.8L93.7 126.1L92.1 126.2L90.8 126.0L89.7 126.4L88.7 127.1L87.9 128.0L87.0 128.7L86.2 129.5L85.1 128.9L83.6 128.7L82.2 128.3L80.5 127.8L78.9 127.7L77.5 127.4L76.3 127.2L75.0 127.3L73.9 126.9L71.1 126.5L70.0 126.2L68.8 126.0L67.4 125.5L66.8 124.5L66.2 123.5L65.3 122.8L64.8 121.7L65.6 120.8L63.9 121.0L62.5 121.4L61.5 121.9L60.2 121.5L59.1 121.4L58.1 121.7L56.5 122.0L55.7 122.8L55.4 123.9L54.4 124.4L53.3 124.4L52.0 123.3L50.8 123.5L50.2 122.6L49.5 121.6L48.7 122.5L47.5 123.4L46.2 122.9L45.1 122.4L44.9 121.3L43.2 120.8L42.7 119.8L42.2 118.8L42.2 117.6L43.0 116.4L42.5 115.3M30.5 130.0L31.1 129.0L32.3 128.6L32.4 129.8M39.8 130.0L39.4 128.8L40.2 127.9L41.3 129.3M43.6 130.0M44.1 130.0L45.3 129.6M47.0 130.0L46.8 128.9L46.4 127.6L46.9 126.6L48.1 126.3L48.7 127.2L49.9 127.5L50.2 126.4L49.6 125.4L49.8 124.1M78.8 127.7L78.2 128.7L77.3 129.4L76.3 129.9M41.9 118.1L41.6 119.2L41.6 120.4M99.6 130.0L100.6 129.5L101.2 128.4L102.0 127.5L103.2 127.7";
+const PIN = { x: 39.2, y: 93.2 };
 
+/** Small map of Germany with Heilbronn marked; opens the city in Apple Maps */
+export function HeilbronnMapChip({ className = "" }: { className?: string }) {
   return (
     <a
       href="https://maps.apple.com/?q=Heilbronn,Germany&ll=49.1427,9.2109"
       target="_blank"
       rel="noreferrer"
-      title="Heilbronn, Germany · 49.1427° N, 9.2109° E · Open in Apple Maps"
-      aria-label="Heilbronn location on Apple Maps of Germany"
-      className={`group relative inline-flex select-none items-center overflow-hidden rounded-[9px] border border-white/30 bg-[#eef3ec] align-middle shadow-[0_8px_22px_-6px_rgba(2,10,28,0.68),inset_0_1px_0_rgba(255,255,255,0.8)] transition-transform duration-200 hover:border-white/55 active:scale-[0.98] ${
-        isSm ? "h-[36px] w-[144px]" : "h-[46px] w-[178px]"
-      } ${className}`}
+      aria-label="Heilbronn, Germany on Apple Maps"
+      className={`group relative block aspect-[100/126] overflow-hidden rounded-[10px] bg-[#0a2150] ring-1 ring-[#bfe2ff]/20 transition-shadow hover:ring-[#bfe2ff]/45 ${className}`}
     >
-      {/* Full-bleed Apple Maps Day-Style Germany Vector Map */}
       <svg
-        viewBox="0 0 178 48"
-        className="h-full w-full"
+        viewBox="0 0 100 126"
         aria-hidden="true"
-        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full origin-[39%_74%] transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.12]"
       >
         <defs>
-          {/* Apple Maps coastal sea tint */}
-          <linearGradient id={`${uid}-am-water`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#b2d7fa" />
-            <stop offset="100%" stopColor="#cde5fc" />
-          </linearGradient>
-          {/* Subtle Apple Maps green elevation wash inside Germany */}
-          <linearGradient id={`${uid}-am-de-land`} x1="0" y1="0" x2="0.4" y2="1">
-            <stop offset="0%" stopColor="#f6f8f4" />
-            <stop offset="60%" stopColor="#eef4ea" />
-            <stop offset="100%" stopColor="#e1eedb" />
-          </linearGradient>
-          {/* Frosted Apple Maps label backing fade on right half */}
-          <linearGradient id={`${uid}-am-label-scrim`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#f7f9fc" stopOpacity="0" />
-            <stop offset="28%" stopColor="#f7f9fc" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#f7f9fc" stopOpacity="0.97" />
+          <linearGradient id="germany-glass" x1="0" y1="0" x2="0.5" y2="1">
+            <stop offset="0" stopColor="#cfe5ff" stopOpacity="0.62" />
+            <stop offset="1" stopColor="#7fb0f2" stopOpacity="0.34" />
           </linearGradient>
         </defs>
-
-        {/* Sea backdrop (North Sea & Baltic Sea) */}
-        <rect x="0" y="0" width="178" height="48" fill={`url(#${uid}-am-water)`} />
-
-        {/* Surrounding European landmasses (France, Benelux, Switzerland, Austria, Czechia, Poland) */}
+        <path d={NEIGHBOURS} fill="#9cc6ff" fillOpacity="0.1" />
+        <path d={BORDERS} fill="none" stroke="#bfe2ff" strokeOpacity="0.16" strokeWidth="0.6" />
+        <path d={GERMANY} transform="translate(0.8 1.6)" fill="#030d26" fillOpacity="0.55" />
         <path
-          d="M -4 14 L 22 14 L 30 12 L 38 14 L 46 8 L 54 11 L 68 12 L 88 10 L 178 6 L 178 48 L -4 48 Z"
-          fill="#e7eaee"
-        />
-
-        {/* Denmark jutland peninsula hint at top */}
-        <path
-          d="M 41 0 L 49 0 L 50 6 L 43 7 Z"
-          fill="#e7eaee"
-          stroke="#cfd6df"
-          strokeWidth="0.5"
-        />
-
-        {/* Subtle Neighbor Country Borders */}
-        <path
-          d="M 0 26 L 26 26 M 24 38 L 0 43 M 59 42 L 74 48 M 62 29 L 86 35 M 64 14 L 84 18"
-          stroke="#cfd6df"
-          strokeWidth="0.6"
-          fill="none"
-        />
-
-        {/* Accurate Germany (Deutschland) Silhouette — centered cleanly on the left half */}
-        <path
-          d="M 42.5 5.2
-             L 46.2 4.6
-             L 48.0 7.4
-             L 52.8 8.3
-             L 57.6 8.0
-             L 61.2 10.6
-             L 62.6 14.4
-             L 64.0 18.8
-             L 65.2 22.8
-             L 62.4 25.0
-             L 58.6 26.8
-             L 56.8 29.8
-             L 61.8 34.4
-             L 62.0 37.8
-             L 58.8 41.2
-             L 56.2 42.6
-             L 52.6 42.2
-             L 49.4 43.2
-             L 45.2 42.2
-             L 41.2 42.6
-             L 38.2 41.8
-             L 38.6 37.4
-             L 39.2 34.2
-             L 35.4 33.4
-             L 33.4 29.6
-             L 32.8 25.2
-             L 32.0 21.0
-             L 34.6 17.8
-             L 36.0 13.8
-             L 40.6 11.4
-             L 41.8 8.2 Z"
-          fill={`url(#${uid}-am-de-land)`}
-          stroke="#9aa8ba"
-          strokeWidth="0.85"
+          d={GERMANY}
+          fill="url(#germany-glass)"
+          stroke="#d8ebff"
+          strokeOpacity="0.85"
+          strokeWidth="0.7"
           strokeLinejoin="round"
         />
-
-        {/* Rhine & Neckar river hints (Apple Maps light blue) */}
-        <path
-          d="M 35.6 22.5 C 37.2 27.5, 39.6 31.8, 39.4 41.5"
-          stroke="#99caf8"
-          strokeWidth="0.75"
-          fill="none"
-          strokeLinecap="round"
+        <circle
+          cx={PIN.x}
+          cy={PIN.y}
+          r="6"
+          fill="#ebd4a2"
+          fillOpacity="0.55"
+          className="origin-center [transform-box:fill-box] motion-safe:animate-[ping_2.6s_ease-out_infinite]"
         />
-        <path
-          d="M 41.2 34.6 C 43.5 34.8, 44.2 36.6, 45.2 38.6"
-          stroke="#99caf8"
-          strokeWidth="0.65"
-          fill="none"
-          strokeLinecap="round"
-        />
-
-        {/* Apple Maps Autobahn hints (A81 / A6 / A7 crisp amber hairlines) */}
-        <path
-          d="M 44.8 11.5 L 44.4 27.0 L 43.8 35.5 L 42.8 41.2"
-          stroke="#f3c969"
-          strokeWidth="0.6"
-          strokeOpacity="0.85"
-          fill="none"
-        />
-        <path
-          d="M 36.5 34.2 L 43.8 35.4 L 55.6 36.2"
-          stroke="#f3c969"
-          strokeWidth="0.6"
-          strokeOpacity="0.85"
-          fill="none"
-        />
-
-        {/* Subtle city reference dots (Berlin & Munich tiny neutral Apple Maps dots) */}
-        <circle cx="57.4" cy="17.2" r="0.9" fill="#8b97a8" />
-        <circle cx="53.6" cy="39.4" r="0.9" fill="#8b97a8" />
-
-        {/* Frosted Apple Maps scrim on right half for razor-sharp Heilbronn label */}
-        <rect x="68" y="0" width="110" height="48" fill={`url(#${uid}-am-label-scrim)`} />
-
-        {/* Apple Maps Pulsing Blue Accuracy Halo + Core Location Beacon on Heilbronn (49.14°N, 9.21°E) */}
-        <g transform="translate(43.8, 35.4)">
-          <circle r="7.2" fill="#007AFF" fillOpacity="0.18">
-            <animate
-              attributeName="r"
-              values="5.2;8.6;5.2"
-              dur="2.8s"
-              repeatCount="indefinite"
-            />
-            <animate
-              attributeName="fill-opacity"
-              values="0.28;0.06;0.28"
-              dur="2.8s"
-              repeatCount="indefinite"
-            />
-          </circle>
-          <circle r="4.1" fill="#007AFF" fillOpacity="0.26" />
-          <circle r="2.75" fill="#007AFF" stroke="#ffffff" strokeWidth="1.25" />
-        </g>
-
-        {/* Crisp pointer hair-line from Heilbronn pin toward label */}
-        <path
-          d="M 48.2 35.4 L 68 35.4 L 74 28"
-          stroke="#007AFF"
-          strokeOpacity="0.35"
-          strokeWidth="0.7"
-          strokeDasharray="1.5 1.5"
-          fill="none"
-        />
-
-        {/* Apple Maps Location Label on Right Side of Horizontal Chip */}
-        <g transform="translate(76, 0)">
-          {/* Tiny Apple Maps Blue Navigation Arrow */}
-          <path
-            d="M 1.5 19.8 L 8.2 17.0 L 5.4 23.7 L 4.7 20.6 Z"
-            fill="#007AFF"
-          />
-          <text
-            x="11.5"
-            y="22.8"
-            fill="#0f172a"
-            fontSize="11.2"
-            fontWeight="600"
-            fontFamily="var(--font-sans, -apple-system, BlinkMacSystemFont, sans-serif)"
-            letterSpacing="-0.02em"
-          >
-            Heilbronn
-          </text>
-          <text
-            x="1.5"
-            y="34.5"
-            fill="#475569"
-            fontSize="7.4"
-            fontWeight="500"
-            fontFamily="var(--font-mono, monospace)"
-            letterSpacing="0.06em"
-          >
-            49.14° N · DE
-          </text>
-        </g>
+        <circle cx={PIN.x} cy={PIN.y} r="3.4" fill="#ebd4a2" stroke="#0a2150" strokeWidth="1.1" />
+        <text
+          x={PIN.x + 6}
+          y={PIN.y - 3.5}
+          fill="#ffffff"
+          fontSize="11"
+          fontWeight="700"
+          letterSpacing="-0.2"
+          stroke="#17376f"
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+          paintOrder="stroke"
+          fontFamily="var(--font-sans), sans-serif"
+        >
+          Heilbronn
+        </text>
       </svg>
-
-      {/* Subtle Apple-style inner specular rim highlight */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[9px] ring-1 ring-inset ring-black/10"
-      />
     </a>
   );
 }

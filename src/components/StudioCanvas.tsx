@@ -93,12 +93,14 @@ export function StudioCanvas() {
       </div>
 
       <div className="relative z-20 mx-auto mt-12 flex w-full max-w-[440px] flex-wrap items-center justify-between gap-y-14 lg:contents">
-        <div className="w-[272px] lg:absolute lg:top-[48%] lg:left-[2%] lg:z-20 xl:left-[2.5%]">
+        <div className="w-[min(292px,100%)] lg:absolute lg:top-[48%] lg:w-[292px] lg:left-[2%] lg:z-20 xl:left-[2.5%]">
           <BlueprintFrame label="Bio · Note">
-            <p className="text-left text-[13px] leading-[1.68] text-[var(--ink-secondary)]">
-              <HeroBio />
-            </p>
-            <HeilbronnMapChip size="md" className="mt-3" />
+            <div className="flex items-center gap-4">
+              <p className="flex-1 text-left text-[13px] leading-[1.68] text-[var(--ink-secondary)]">
+                <HeroBio />
+              </p>
+              <HeilbronnMapChip className="w-[96px] shrink-0" />
+            </div>
           </BlueprintFrame>
         </div>
 

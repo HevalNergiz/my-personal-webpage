@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { after } from "next/server";
 
 /** Most messages accepted per minute, from everyone together */
 const PER_MINUTE = 20;
@@ -10,6 +11,30 @@ const text = (value: unknown, max: number) => {
 };
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
+
+/** Emails a new message to NOTIFY_EMAIL. It is already saved, so a failure here is only logged. */
+async function notify(name: string, message: string) {
+  const { AGENTMAIL_API_KEY: key, NOTIFY_EMAIL: to, NOTIFY_INBOX: inbox } = process.env;
+  if (!key || !to || !inbox) return;
+  try {
+    const res = await fetch(
+      `https://api.agentmail.to/v0/inboxes/${encodeURIComponent(inbox)}/messages/send`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: [to],
+          subject: `${name.replace(/\s+/g, " ")} matched with you`,
+          text: `${message}\n\n${name}\n\nSent from hevalnergiz.com`,
+        }),
+        signal: AbortSignal.timeout(10_000),
+      }
+    );
+    if (!res.ok) console.error("Could not send the notification", res.status, await res.text());
+  } catch (error) {
+    console.error("Could not send the notification", error);
+  }
+}
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
@@ -38,6 +63,7 @@ export async function POST(request: Request) {
       returning id
     `;
     if (!saved.length) return fail(429, "Too many messages right now");
+    after(() => notify(name, message));
     return Response.json({ ok: true }, { status: 201 });
   } catch (error) {
     console.error("Could not save message", error);
