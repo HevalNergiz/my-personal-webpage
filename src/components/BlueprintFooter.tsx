@@ -61,10 +61,6 @@ export function BlueprintFooter() {
             ))}
           </nav>
         </div>
-        <div className="flex justify-between pb-8 text-[12.5px] text-[var(--ink-muted)]">
-          <span>Heilbronn</span>
-          <span>© 2026</span>
-        </div>
       </div>
     </footer>
   );
