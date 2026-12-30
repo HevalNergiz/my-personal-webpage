@@ -195,7 +195,7 @@ function buildBust(img: HTMLImageElement, cols: number) {
   return { geometry, height: H * unit };
 }
 
-export function NarcissusAboutVisual() {
+export function NarcissusBust({ className = "" }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -336,18 +336,24 @@ export function NarcissusAboutVisual() {
   }, []);
 
   return (
+    <div
+      ref={hostRef}
+      role="img"
+      aria-label="Marble bust of Narcissus wearing a bronze wreath, drawn in text characters"
+      className={className}
+    />
+  );
+}
+
+export function NarcissusAboutVisual() {
+  return (
     <figure className="mx-auto w-full max-w-[640px]">
       <figcaption className="mb-2.5 text-[14px] leading-[1.5] text-[var(--ink-secondary)]">
         <span className="font-medium text-[#bfe2ff]">Narcissus.</span> The flower I&apos;m named
         after.
       </figcaption>
       <BlueprintFrame>
-        <div
-          ref={hostRef}
-          role="img"
-          aria-label="Marble bust of Narcissus wearing a bronze wreath, drawn in text characters"
-          className="aspect-[1/1.02] w-full"
-        />
+        <NarcissusBust className="aspect-[1/1.02] w-full" />
       </BlueprintFrame>
     </figure>
   );

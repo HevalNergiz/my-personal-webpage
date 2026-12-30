@@ -13,10 +13,13 @@ import {
 import { ArrowUp, Check, User, X } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { useApp } from "./AppShell";
+import { NarcissusBust } from "./NarcissusAboutVisual";
 
 /**
  * Easter egg. The hero portrait looks like a plain photo; clicking it lifts it out of
  * the page as a card you can swipe. Right is a match, and a match can be written to.
+ * Left is not possible: the card resists, the lights go out and Narcissus answers,
+ * and that is how the page stays until it is reloaded.
  * Nothing on the page hints at it, on purpose.
  */
 
@@ -85,6 +88,7 @@ function Stage({
   const flying = useRef(true);
   const [matched, setMatched] = useState(false);
   const [settled, setSettled] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [size, setSize] = useState(cardSize);
 
   const x = useMotionValue(0);
@@ -96,7 +100,7 @@ function Stage({
   const veil = useMotionValue(0);
   const rotate = useTransform([x, tilt], ([dx, t]: number[]) => (flying.current ? t : dx / 17));
   const like = useTransform(x, [14, 110], [0, 1]);
-  const nope = useTransform(x, [-110, -14], [1, 0]);
+  const nope = useTransform(x, [-38, -8], [1, 0]);
 
   /** Where the photo sits on the page, measured from the middle of the card's slot */
   const home = useCallback(() => {
@@ -147,7 +151,7 @@ function Stage({
       busyRef.current = false;
       setSettled(true);
       if (still) return;
-      hintRef.current = animate(x, [0, 46, 46, -34, -34, 0], {
+      hintRef.current = animate(x, [0, 46, 46, -30, -30, 0], {
         duration: 2,
         times: [0, 0.24, 0.34, 0.64, 0.72, 1],
         ease: "easeInOut",
@@ -185,7 +189,7 @@ function Stage({
 
   /** Put the photo back where it came from */
   const putBack = async () => {
-    if (busyRef.current) return;
+    if (busyRef.current || refused) return;
     busyRef.current = true;
     hintRef.current?.stop();
     const end = home();
@@ -209,20 +213,28 @@ function Stage({
     onClose();
   };
 
-  const swipe = async (dir: 1 | -1) => {
+  const accept = async () => {
     if (busyRef.current) return;
     busyRef.current = true;
     hintRef.current?.stop();
     playSound("flip");
-    const out = dir * (window.innerWidth / 2 + size.width);
-    await animate(x, out, { duration: still ? 0 : 0.42, ease: [0.45, 0, 0.7, 0.6] });
+    await animate(x, window.innerWidth / 2 + size.width, {
+      duration: still ? 0 : 0.42,
+      ease: [0.45, 0, 0.7, 0.6],
+    });
     busyRef.current = false;
-    if (dir > 0) {
-      setMatched(true);
-      return;
-    }
-    await animate(veil, 0, { duration: still ? 0 : 0.25 });
-    onClose();
+    setMatched(true);
+  };
+
+  /** Nobody swipes left: the card shakes its head, then the lights go out */
+  const refuse = async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    hintRef.current?.stop();
+    animate(y, 0, { type: "spring", duration: 0.4, bounce: 0.2 });
+    await animate(x, [x.get(), 16, -12, 8, 0], { duration: still ? 0 : 0.5, ease: "easeInOut" });
+    busyRef.current = false;
+    setRefused(true);
   };
 
   const round =
@@ -236,6 +248,8 @@ function Stage({
         e.preventDefault();
         putBack();
       }}
+      // browsers may close a dialog on a second Escape whatever the page says
+      onClose={() => (refused ? dialogRef.current?.showModal() : onClose())}
       className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 text-white backdrop:bg-transparent"
     >
       <motion.div
@@ -246,16 +260,25 @@ function Stage({
       />
 
       {!matched && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-7">
+        <div
+          inert={refused}
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-7"
+        >
           <div ref={slotRef} className="grid place-items-center" style={size}>
             <motion.div
               drag={settled}
               dragMomentum={false}
+              dragConstraints={{ left: 0 }}
+              dragElastic={{ left: 0.16 }}
               onPointerDown={() => hintRef.current?.stop()}
               onDragEnd={(_, info) => {
-                const far = Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 600;
-                if (far) {
-                  swipe(info.offset.x > 0 ? 1 : -1);
+                const { offset, velocity } = info;
+                if (offset.x > 110 || (offset.x > 20 && velocity.x > 600)) {
+                  accept();
+                  return;
+                }
+                if (offset.x < -90 || (offset.x < -20 && velocity.x < -600)) {
+                  refuse();
                   return;
                 }
                 animate(x, 0, { type: "spring", duration: 0.5, bounce: 0.3 });
@@ -303,18 +326,49 @@ function Stage({
             className={`flex gap-9 ${settled ? "pointer-events-auto" : ""}`}
             style={{ opacity: settled ? 1 : 0, transition: "opacity 250ms ease" }}
           >
-            <button type="button" onClick={() => swipe(-1)} aria-label="Nope" className={round}>
+            <button type="button" onClick={refuse} aria-label="Nope" className={round}>
               <X className="h-8 w-8 text-[#ff4b63]" strokeWidth={3} />
             </button>
-            <button type="button" onClick={() => swipe(1)} aria-label="Like" className={round}>
+            <button type="button" onClick={accept} aria-label="Like" className={round}>
               <Check className="h-8 w-8 text-[#16c98d]" strokeWidth={3} />
             </button>
           </div>
         </div>
       )}
 
+      {refused && <Refusal still={still} />}
       <AnimatePresence>{matched && <Match still={still} onDone={putBack} />}</AnimatePresence>
     </dialog>
+  );
+}
+
+/** No button and no way back, on purpose: a second chance would spoil it */
+function Refusal({ still }: { still: boolean }) {
+  const rise = (delay: number) => ({
+    initial: { opacity: 0, y: still ? 0 : 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { delay: still ? 0 : delay, duration: still ? 0 : 0.9, ease: "easeOut" as const },
+  });
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: still ? 0 : 0.7 }}
+      className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto bg-[#01030a] px-6 text-center"
+    >
+      <NarcissusBust className="aspect-[1/1.02] w-[min(88vw,520px,56dvh)] shrink-0" />
+      <motion.p
+        role="status"
+        {...rise(1.5)}
+        className="mt-4 font-editorial text-[clamp(30px,5vw,46px)] leading-[1.12] tracking-[-0.02em] text-[#f4f1ea] italic"
+      >
+        No one turns away from Narcissus.
+      </motion.p>
+      <motion.p {...rise(2.7)} className="mt-3 text-[17px] text-[#ebd4a2]">
+        The one you just lost is you.
+      </motion.p>
+    </motion.div>
   );
 }
 
@@ -396,7 +450,7 @@ function Match({ still, onDone }: { still: boolean; onDone: () => void }) {
           transition={{ delay: still ? 0 : 0.55, duration: 0.3 }}
           className="mt-5 text-[16px]"
         >
-          You and Heval have liked each other.
+          You like Heval. So does Heval.
         </motion.p>
 
         <div className="mt-8 flex items-center justify-center">
