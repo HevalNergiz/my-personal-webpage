@@ -238,6 +238,11 @@ export function EditorialSections() {
                 Formula 1 with the tifosi, even when it hurts.
               </p>
               <p>
+                The projects that excite me most are the ones that can change someone&apos;s life.
+                Some of them I build at work. Others need no code at all, just time, so I{" "}
+                <OrgLink id="rotaract">volunteer</OrgLink>.
+              </p>
+              <p>
                 I believe people are most interesting in their details: what they are curious about,
                 what they take care of, what they do when nobody asks them to.
               </p>
