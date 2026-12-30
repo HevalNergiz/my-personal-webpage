@@ -135,13 +135,16 @@ export function TurntablePlayer({ className = "" }: { className?: string }) {
             <circle cx="95" cy="18" r="7.5" fill="#1c1b19" stroke="rgba(255,255,255,0.16)" strokeWidth="0.8" />
             <circle cx="95" cy="18" r="4.5" fill="#2d2b28" stroke="rgba(255,255,255,0.22)" strokeWidth="0.7" />
 
-            <motion.g
-              initial={false}
-              animate={{ rotate: isPlaying ? 22 : 0 }}
-              transition={
-                reduceMotion ? { duration: 0 } : { type: "spring", duration: 0.65, bounce: 0.08 }
-              }
-              style={{ transformOrigin: "95px 18px" }}
+            {/* A plain <g>: motion measures an SVG transform-origin from the arm's own box,
+                which moved the pivot away from its base */}
+            <g
+              data-tonearm
+              style={{
+                transform: `rotate(${isPlaying ? 22 : 0}deg)`,
+                transformBox: "view-box",
+                transformOrigin: "95px 18px",
+                transition: reduceMotion ? "none" : "transform 700ms cubic-bezier(0.3, 0, 0.15, 1)",
+              }}
             >
               <rect x="92" y="6" width="6" height="7" rx="1.5" fill={`url(#${uid}-metal)`} />
               <path
@@ -155,7 +158,7 @@ export function TurntablePlayer({ className = "" }: { className?: string }) {
                 <rect x="-2.4" y="0" width="4.8" height="8" rx="1.2" fill="#141312" stroke="rgba(255,255,255,0.3)" strokeWidth="0.6" />
               </g>
               <circle cx="95" cy="18" r="2.4" fill={`url(#${uid}-metal)`} />
-            </motion.g>
+            </g>
           </svg>
         </div>
 
