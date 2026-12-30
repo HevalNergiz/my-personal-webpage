@@ -125,6 +125,8 @@ function Stage({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (!dialog.open) dialog.showModal();
+    // otherwise the browser focuses the first button and draws a ring around it
+    dialog.focus();
     const start = home();
     const target = cardSize();
     let cancelled = false;
@@ -243,6 +245,7 @@ function Stage({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       aria-label={PROFILE.name}
       onCancel={(e) => {
         e.preventDefault();
@@ -251,6 +254,7 @@ function Stage({
       // browsers may close a dialog on a second Escape whatever the page says
       onClose={() => (refused ? dialogRef.current?.showModal() : onClose())}
       className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 text-white backdrop:bg-transparent"
+      style={{ outline: "none" }}
     >
       <motion.div
         aria-hidden="true"
