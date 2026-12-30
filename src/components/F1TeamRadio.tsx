@@ -5,9 +5,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useApp } from "./AppShell";
 
-/** Vettel on the radio after winning in Singapore, 2015. YouTube requires a visible player. */
-const RADIO_VIDEO = "hyJ9ScWwXXk";
-const PLAYER_ORIGIN = "https://www.youtube-nocookie.com";
+/** Vettel on the radio after his first win for Ferrari */
+const RADIO_VIDEO = "/videos/vettel-malaysia-2015.mp4";
 
 const WAVE_BASE = [
   0.14, 0.14, 0.18, 0.28, 0.56, 0.38, 0.94, 0.62, 0.92, 0.72, 0.84, 0.26, 0.6, 0.88, 0.24, 0.16,
@@ -20,32 +19,21 @@ export function F1TeamRadio({ className = "" }: { className?: string }) {
   const [active, setActive] = useState(false);
   const [onAir, setOnAir] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const playerRef = useRef<HTMLIFrameElement | null>(null);
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const rafRef = useRef<number | null>(null);
   const draggedRef = useRef(false);
 
-  // close when the clip ends, on Escape, or on a press elsewhere
+  // close on Escape or on a press elsewhere; the clip closes itself when it ends
   useEffect(() => {
     if (!onAir) return;
     const close = () => setOnAir(false);
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== PLAYER_ORIGIN || e.source !== playerRef.current?.contentWindow) return;
-      try {
-        if (JSON.parse(e.data)?.info?.playerState === 0) close();
-      } catch {
-        // not a player status message
-      }
-    };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     const onDown = (e: PointerEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) close();
     };
-    window.addEventListener("message", onMessage);
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onDown);
     return () => {
-      window.removeEventListener("message", onMessage);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onDown);
       setActive(false);
@@ -111,7 +99,7 @@ export function F1TeamRadio({ className = "" }: { className?: string }) {
       {onAir && (
         <div className="absolute right-0 bottom-[calc(100%+18px)] z-40 w-[300px] overflow-hidden rounded-[12px] bg-[#1b1b1e] shadow-[0_24px_54px_rgba(2,10,28,0.88)] ring-1 ring-white/12">
           <div className="flex h-9 items-center justify-between pr-1 pl-3 text-[12.5px] font-medium text-white">
-            Vettel, Singapore 2015
+            Vettel, Malaysia 2015
             <button
               type="button"
               onClick={() => setOnAir(false)}
@@ -121,19 +109,12 @@ export function F1TeamRadio({ className = "" }: { className?: string }) {
               <X className="h-4 w-4" />
             </button>
           </div>
-          <iframe
-            ref={playerRef}
-            src={`${PLAYER_ORIGIN}/embed/${RADIO_VIDEO}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`}
-            title="Sebastian Vettel's Ferrari team radio, Singapore 2015"
-            allow="autoplay; encrypted-media"
-            referrerPolicy="strict-origin-when-cross-origin"
-            onLoad={(e) =>
-              e.currentTarget.contentWindow?.postMessage(
-                JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
-                PLAYER_ORIGIN
-              )
-            }
-            className="block h-[200px] w-full border-0"
+          <video
+            src={RADIO_VIDEO}
+            autoPlay
+            playsInline
+            onEnded={() => setOnAir(false)}
+            className="block aspect-[854/478] w-full bg-black"
           />
         </div>
       )}
@@ -223,7 +204,7 @@ export function F1TeamRadio({ className = "" }: { className?: string }) {
                 }}
               >
                 <p className="font-mono-note text-[9.5px] leading-snug text-[#f5f5f5]">
-                  &ldquo;Grazie ragazzi... Forza Ferrari!&rdquo;
+                  &ldquo;Grazie, grazie, grazie! Dai! Forza Ferrari!&rdquo;
                 </p>
               </div>
             </button>
