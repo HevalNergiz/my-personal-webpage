@@ -264,7 +264,7 @@ export function TurntablePlayer({ className = "" }: { className?: string }) {
               </a>
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] leading-tight font-bold tracking-[-0.01em] text-white">
-                  Last Ferry to Karşıyaka
+                  One More, Then Sleep
                 </p>
                 <p className="mt-1 text-[11.5px] text-[#b3b3b3]">{ROCK_TRACKS.length} songs</p>
               </div>
