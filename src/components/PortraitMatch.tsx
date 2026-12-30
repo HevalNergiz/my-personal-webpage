@@ -370,7 +370,7 @@ function Refusal({ still }: { still: boolean }) {
         No one turns away from Narcissus.
       </motion.p>
       <motion.p {...rise(2.7)} className="mt-3 text-[17px] text-[#ebd4a2]">
-        The one you just lost is you.
+        Your loss.
       </motion.p>
     </motion.div>
   );
