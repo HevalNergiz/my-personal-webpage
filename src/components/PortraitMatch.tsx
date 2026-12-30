@@ -311,7 +311,7 @@ function Stage({
                   <p className="text-[30px] leading-none font-bold tracking-[-0.02em]">
                     Heval, <span className="font-normal">{age()}</span>
                   </p>
-                  <p className="mt-2 text-[15px] text-white/85">Software developer in Heilbronn</p>
+                  <p className="mt-2 text-[15px] text-white/85">Product engineer in Heilbronn</p>
                 </div>
                 <motion.span
                   style={{ opacity: like, rotate: -16 }}

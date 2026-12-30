@@ -16,7 +16,7 @@ import { HeilbronnMapChip } from "./HeilbronnMapChip";
 function HeroBio() {
   return (
     <>
-      Software developer at{" "}
+      Product engineer at{" "}
       <a
         href="https://www.sagalegal.io"
         target="_blank"

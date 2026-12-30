@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: "Heval Nergiz",
   description:
-    "Software developer at Saga, Information Engineering student at TUM. Based in Heilbronn, Germany.",
+    "Product engineer at Saga, Information Engineering student at TUM. Based in Heilbronn, Germany.",
   authors: [{ name: "Heval Nergiz", url: "https://hevalnergiz.com" }],
   icons: {
     icon: [
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Heval Nergiz",
     description:
-      "Software developer at Saga, Information Engineering student at TUM. Based in Heilbronn, Germany.",
+      "Product engineer at Saga, Information Engineering student at TUM. Based in Heilbronn, Germany.",
     url: "https://www.hevalnergiz.com",
     siteName: "Heval Nergiz",
     type: "website",

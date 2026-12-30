@@ -219,17 +219,16 @@ export function EditorialSections() {
         <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-6 xl:col-span-5">
             <div className="space-y-5 text-[16.5px] leading-[1.75] text-[var(--ink-secondary)]">
-              <p>I am Heval. My first name means friend, and my last name is a flower.</p>
               <p>
-                I was born in <CoordCity name="Mardin" coords="37.3129° N, 40.7340° E" />, moved to{" "}
-                <CoordCity name="İzmir" coords="38.4237° N, 27.1428° E" /> for{" "}
-                <OrgLink id="ial">one of the best high schools in Turkey</OrgLink>, and now I live in{" "}
-                <CoordCity name="Heilbronn" coords="49.1427° N, 9.2109° E" />.
+                I am <strong className="font-semibold text-white">Heval</strong>. My first name means
+                friend, and my last name is a flower.
               </p>
               <p>
-                I design and build software at <OrgLink id="saga">Saga</OrgLink> and study at{" "}
-                <OrgLink id="tum">TUM</OrgLink>. In high school, I also designed rockets and built
-                robots.
+                I was born in <CoordCity name="Mardin" coords="37.3129° N, 40.7340° E" /> and moved to{" "}
+                <CoordCity name="İzmir" coords="38.4237° N, 27.1428° E" /> for{" "}
+                <OrgLink id="ial">high school</OrgLink>, where I designed rockets and built robots.
+                Now I live in <CoordCity name="Heilbronn" coords="49.1427° N, 9.2109° E" />, study at{" "}
+                <OrgLink id="tum">TUM</OrgLink> and build software at <OrgLink id="saga">Saga</OrgLink>.
               </p>
               <p>
                 I am curious, and I love digging into things until I understand them. I like things
@@ -238,14 +237,10 @@ export function EditorialSections() {
                 Formula 1 with the tifosi, even when it hurts.
               </p>
               <p>
-                The projects that excite me most are the ones that can change someone&apos;s life.
-                Some of them I build at work. Others need no code at all, just time, so I{" "}
-                <OrgLink id="rotaract">volunteer</OrgLink>.
+                The projects that excite me most are the ones that can change someone&apos;s life. Some
+                need code. Others just need time, so I <OrgLink id="rotaract">volunteer</OrgLink>.
               </p>
-              <p>
-                I believe people are most interesting in their details: what they are curious about,
-                what they take care of, what they do when nobody asks them to.
-              </p>
+              <p>I believe people are most interesting in what they do when nobody asks them to.</p>
             </div>
           </div>
 

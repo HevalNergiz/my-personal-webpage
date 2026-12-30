@@ -46,7 +46,7 @@ export const AFFILIATIONS: AffiliationItem[] = [
     id: "saga",
     name: "Saga",
     shortName: "Saga",
-    role: "Software Developer",
+    role: "Product Engineer",
     summary: "AI legal software with a small product team from Oslo.",
     href: "https://www.sagalegal.io",
     photo: {
@@ -61,7 +61,7 @@ export const AFFILIATIONS: AffiliationItem[] = [
     name: "Technical University of Munich",
     shortName: "TUM",
     role: "Information Engineering",
-    summary: "Studying Information Engineering at TUM Campus Heilbronn.",
+    summary: "At the Heilbronn campus.",
     href: "https://www.tum.de",
     photo: {
       src: "/images/part-of/tum-real.webp",

@@ -13,7 +13,7 @@ const VCARD = `data:text/vcard;charset=utf-8,${encodeURIComponent(
     "N:Nergiz;Heval;;;",
     `FN:${PROFILE.name}`,
     "ORG:Saga",
-    "TITLE:Software Developer",
+    "TITLE:Product Engineer",
     `EMAIL:${PROFILE.email}`,
     "URL:https://hevalnergiz.com",
     "END:VCARD",
